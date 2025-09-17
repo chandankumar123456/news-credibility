@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Enhanced Fake News Credibility Analyzer</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0; padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      margin-top: 40px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      padding: 40px;
+      max-width: 900px;
+      width: 95%;
+    }
+    h2 {
+      text-align: center;
+      color: #1976d2;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 16px;
+      font-size: 15px;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      resize: vertical;
+      outline: none;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    textarea:focus {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+    }
+    .analysis-mode {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border: 1px solid #dee2e6;
+    }
+    .mode-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #333;
+    }
+    .mode-options {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .mode-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-option input[type="radio"] {
+      margin: 0;
+    }
+    .mode-option label {
+      cursor: pointer;
+      color: #555;
+    }
+    .controls {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .btn {
+      flex: 1;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background: #1976d2;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #135ba1;
+      transform: translateY(-2px);
+    }
+    .btn-web {
+      background: #2e7d32;
+      color: white;
+    }
+    .btn-web:hover {
+      background: #1b5e20;
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #333;
+      border: 2px solid #ddd;
+    }
+    .btn-secondary:hover {
+      background: #eeeeee;
+    }
+    .results {
+      margin-top: 30px;
+      display: none;
+    }
+    .analysis-card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 20px;
+      border-left: 4px solid #1976d2;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .card-icon {
+      font-size: 28px;
+      margin-right: 12px;
+    }
+    .card-title {
+      font-weight: 600;
+      font-size: 20px;
+      color: #333;
+    }
+    .prediction-display {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 12px 24px;
+      font-weight: 700;
+      border-radius: 25px;
+      color: white;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    .badge.real {
+      background: linear-gradient(135deg, #2e7d32, #43a047);
+    }
+    .badge.fake {
+      background: linear-gradient(135deg, #c62828, #e53935);
+    }
+    .badge.uncertain {
+      background: linear-gradient(135deg, #f57c00, #ff9800);
+    }
+    .confidence-bar {
+      background: #e0e0e0;
+      border-radius: 15px;
+      overflow: hidden;
+      height: 30px;
+      position: relative;
+      margin: 0 auto;
+      max-width: 400px;
+    }
+    .confidence-fill {
+      height: 100%;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      line-height: 30px;
+      transition: width 0.8s ease;
+    }
+    .confidence-fill.real {
+      background: linear-gradient(90deg, #43a047, #66bb6a);
+    }
+    .confidence-fill.fake {
+      background: linear-gradient(90deg, #e53935, #ef5350);
+    }
+    .confidence-fill.uncertain {
+      background: linear-gradient(90deg, #ff9800, #ffb74d);
+    }
+    .web-sources {
+      background: #e8f5e8;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 15px;
+      border-left: 4px solid #4caf50;
+    }
+    .web-sources-title {
+      font-weight: 600;
+      color: #2e7d32;
+      margin-bottom: 10px;
+    }
+    .source-item {
+      margin-bottom: 8px;
+      padding: 8px;
+      background: white;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .reasoning-section {
+      background: #fff3e0;
+      border-radius: 12px;
+      padding: 25px;
+      margin-top: 20px;
+      border-left: 4px solid #ff9800;
+    }
+    .reasoning-title {
+      font-weight: 600;
+      color: #e65100;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      font-size: 18px;
+    }
+    .reasoning-text {
+      color: #333;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+    .method-tag {
+      display: inline-block;
+      padding: 6px 16px;
+      background: #e3f2fd;
+      color: #1976d2;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 15px;
+      margin-right: 10px;
+    }
+    .processing-time {
+      display: inline-block;
+      padding: 6px 16px;
+      background: #f3e5f5;
+      color: #7b1fa2;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 15px;
+    }
+    .input-preview {
+      background: #f5f5f5;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 25px;
+      border: 1px solid #ddd;
+    }
+    .input-preview strong {
+      color: #1976d2;
+    }
+    .final-verdict {
+      background: linear-gradient(135deg, #1976d2, #42a5f5);
+      color: white;
+      text-align: center;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+    }
+    .final-verdict h3 {
+      margin: 0 0 15px 0;
+      font-size: 28px;
+    }
+    .final-verdict p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 16px;
+    }
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #1976d2;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px auto;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🤖 AI-Powered News Credibility Analyzer</h2>
+    <p class="subtitle">Fact-checking with intelligent reasoning</p>
+
+    <textarea id="textInput" placeholder="Enter a news headline or article text here..."></textarea>
+    
+    <div class="analysis-mode">
+      <div class="mode-title">🔧 Analysis Mode</div>
+      <div class="mode-options">
+        <div class="mode-option">
+          <input type="radio" id="mode-standard" name="analysisMode" value="standard" checked>
+          <label for="mode-standard">⚡ Standard AI (Fast)</label>
+        </div>
+        <div class="mode-option">
+          <input type="radio" id="mode-web" name="analysisMode" value="web">
+          <label for="mode-web">🌐 Web-Enhanced AI (Thorough)</label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <button class="btn btn-primary" id="analyzeBtn">🔍 Analyze News</button>
+      <button class="btn btn-secondary" id="clearBtn">🗑️ Clear</button>
+    </div>
+
+    <div id="output" class="results"></div>
+  </div>
+
+<script>
+const ENHANCED_API_URL = "http://127.0.0.1:8000/enhanced-predict";
+const WEB_ENHANCED_API_URL = "http://127.0.0.1:8000/enhanced-predict-web";
+
+document.getElementById("analyzeBtn").addEventListener("click", async () => {
+  const text = document.getElementById("textInput").value.trim();
+  const output = document.getElementById("output");
+  const selectedMode = document.querySelector('input[name="analysisMode"]:checked').value;
+  const isWebMode = selectedMode === 'web';
+
+  if (!text) {
+    alert("Please enter some news text first!");
+    return;
+  }
+
+  const API_URL = isWebMode ? WEB_ENHANCED_API_URL : ENHANCED_API_URL;
+  const modeLabel = isWebMode ? "Web-Enhanced" : "Standard";
+
+  output.style.display = "block";
+  
+  if (isWebMode) {
+    output.innerHTML = `
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>🤖 Analyzing with AI models...</p>
+        <p>🔍 Searching web for verification...</p>
+        <p>🌐 Cross-referencing sources...</p>
+        <p>⚡ Generating enhanced analysis...</p>
+      </div>
+    `;
+  } else {
+    output.innerHTML = `
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>🤖 Analyzing with AI...</p>
+        <p>🧠 Processing with intelligent reasoning...</p>
+      </div>
+    `;
+  }
+
+  try {
+    const requestBody = isWebMode ? 
+      { text: text, top_k: 2, use_web: true } : 
+      { text: text, top_k: 2, use_groq: true };
+
+    const resp = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!resp.ok) {
+      output.innerHTML = `
+        <div class="analysis-card">
+          <div class="card-header">
+            <span class="card-icon">❌</span>
+            <span class="card-title">Error</span>
+          </div>
+          <p>Server error: ${resp.status} ${resp.statusText}</p>
+        </div>
+      `;
+      return;
+    }
+
+    const data = await resp.json();
+    
+    // Extract data
+    const finalPred = data.final_prediction || {};
+    const groqAnalysis = data.groq_analysis || {};
+    const webSearch = data.web_search || null;
+    const processingTime = data.processing_time || "N/A";
+    
+    // Create detailed results
+    const finalPercent = (finalPred.confidence * 100).toFixed(1);
+    
+    // Determine final verdict styling
+    const finalLabel = finalPred.label || 'uncertain';
+    const finalClass = finalLabel.toLowerCase();
+    
+    let webSourcesHtml = "";
+    if (webSearch && webSearch.results && webSearch.results.length > 0) {
+      webSourcesHtml = `
+        <div class="web-sources">
+          <div class="web-sources-title">🌐 Web Sources Found (${webSearch.sources_found})</div>
+          ${webSearch.results.map((source, i) => 
+            `<div class="source-item"><strong>${i+1}.</strong> ${source.title}</div>`
+          ).join('')}
+        </div>
+      `;
+    }
+    
+    output.innerHTML = `
+      <!-- Final Verdict -->
+      <div class="final-verdict">
+        <h3>📊 Analysis Result: ${finalLabel.toUpperCase()}</h3>
+        <p>Confidence Level: ${finalPercent}% • Mode: ${modeLabel}</p>
+      </div>
+
+      <!-- AI Analysis -->
+      <div class="analysis-card">
+        <div class="card-header">
+          <span class="card-icon">${isWebMode ? '🌐' : '🧠'}</span>
+          <span class="card-title">${modeLabel} AI Analysis</span>
+        </div>
+        <div class="prediction-display">
+          <div>
+            <span class="badge ${finalClass}">${finalLabel.toUpperCase()}</span>
+            <div class="confidence-bar">
+              <div class="confidence-fill ${finalClass}" style="width:${finalPercent}%">
+                ${finalPercent}% Confidence
+              </div>
+            </div>
+          </div>
+        </div>
+        ${webSourcesHtml}
+      </div>
+
+      <!-- Reasoning Section -->
+      <div class="reasoning-section">
+        <div class="reasoning-title">
+          <span style="margin-right: 10px;">💡</span>
+          Why is this ${finalLabel.toUpperCase()}?
+        </div>
+        <div class="reasoning-text">
+          ${finalPred.reasoning || groqAnalysis.reasoning || 'The AI analysis could not provide detailed reasoning for this classification.'}
+        </div>
+        <div class="method-tag">
+          Analysis Method: ${finalPred.method?.replace(/_/g, ' ')?.toUpperCase() || 'HYBRID AI'}
+        </div>
+        ${processingTime !== "N/A" ? `<div class="processing-time">⏱️ ${processingTime}</div>` : ''}
+      </div>
+
+      <!-- Input Preview -->
+      <div class="input-preview">
+        <strong>📰 Analyzed Text:</strong><br>
+        "${text}"
+      </div>
+    `;
+
+  } catch (err) {
+    output.innerHTML = `
+      <div class="analysis-card">
+        <div class="card-header">
+          <span class="card-icon">🔌</span>
+          <span class="card-title">Connection Error</span>
+        </div>
+        <p>Unable to connect to the AI analysis server. Please ensure the backend is running.</p>
+        <p><strong>Error:</strong> ${err.message}</p>
+      </div>
+    `;
+  }
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  document.getElementById("textInput").value = "";
+  document.getElementById("output").style.display = "none";
+});
+
+// Sample headlines for quick testing
+const sampleHeadlines = [
+  "NASA announces successful test of Artemis rocket ahead of Moon mission.",
+  "Scientists invent pill that allows humans to breathe underwater.",
+  "Apple announces record profits driven by strong iPhone 15 sales.",
+  "India launches world's first flying train service in Bengaluru."
+];
+
+// Add sample button functionality
+document.addEventListener('DOMContentLoaded', () => {
+  const textarea = document.getElementById('textInput');
+  
+  // Add placeholder click functionality for demo
+  textarea.addEventListener('click', () => {
+    if (!textarea.value) {
+      const randomHeadline = sampleHeadlines[Math.floor(Math.random() * sampleHeadlines.length)];
+      if (confirm('Want to try a sample headline?\n\n' + randomHeadline)) {
+        textarea.value = randomHeadline;
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
